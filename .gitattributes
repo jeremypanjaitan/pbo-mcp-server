@@ -1,0 +1,3 @@
+# Skrip Maven wrapper: .cmd harus CRLF di Windows, skrip shell harus LF.
+*.cmd text eol=crlf
+mvnw text eol=lf
