@@ -5,7 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * Titik masuk server. Tidak perlu diubah.
- * Semua tool, resource, dan prompt ada di class KalkulatorTools.
+ * Tool ada di package tool, resource di package resource, prompt di package prompt,
+ * dan logika hitungnya di package operation.
  */
 @SpringBootApplication
 public class McpServerApplication {

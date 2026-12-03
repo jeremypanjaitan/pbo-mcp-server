@@ -1,14 +1,15 @@
 # pbo-mcp-server
 
 MCP server sederhana untuk praktikum PBO (Universitas Advent Indonesia).
-Menyediakan tiga fitur MCP dalam satu class, [`KalkulatorTools.java`](src/main/java/id/ac/unai/pbo/mcp/KalkulatorTools.java):
+Menyediakan tiga fitur MCP, masing-masing di class sendiri (disusun mengikuti prinsip SOLID,
+lihat bagian [Penerapan SOLID](#penerapan-solid)):
 
-| Fitur | Nama | Fungsi |
-| --- | --- | --- |
-| Tool | `multiply(a, b)` | mengalikan dua angka |
-| Tool | `add(a, b)` | menjumlahkan dua angka |
-| Resource | `kelas://pbo` | info singkat mata kuliah |
-| Prompt | `ringkas-nilai` | template untuk meringkas daftar nilai |
+| Fitur | Nama | Fungsi | Class |
+| --- | --- | --- | --- |
+| Tool | `multiply(a, b)` | mengalikan dua angka | [`KalkulatorTools`](src/main/java/id/ac/unai/pbo/mcp/tool/KalkulatorTools.java) |
+| Tool | `add(a, b)` | menjumlahkan dua angka | [`KalkulatorTools`](src/main/java/id/ac/unai/pbo/mcp/tool/KalkulatorTools.java) |
+| Resource | `kelas://pbo` | info singkat mata kuliah | [`InfoKelasResource`](src/main/java/id/ac/unai/pbo/mcp/resource/InfoKelasResource.java) |
+| Prompt | `ringkas-nilai` | template untuk meringkas daftar nilai | [`RingkasNilaiPrompt`](src/main/java/id/ac/unai/pbo/mcp/prompt/RingkasNilaiPrompt.java) |
 
 Server berjalan **sendiri di komputer Anda** sebagai server web di
 `http://localhost:8080/mcp`. Claude Desktop menyambung lewat **custom connector**, dan karena
@@ -61,9 +62,35 @@ Selama tunnel hidup, siapa pun yang tahu alamat acaknya bisa memanggil server in
 Tool praktikum aman (hanya berhitung dan membaca teks), tapi **tutup jendela `cloudflared` setelah
 selesai** dan hapus connector-nya.
 
+## Penerapan SOLID
+
+Struktur kode (`src/main/java/id/ac/unai/pbo/mcp/`):
+
+```text
+operation/  Operation (interface), AddOperation, MultiplyOperation   -> logika hitung
+tool/       KalkulatorTools                                          -> pintu MCP untuk tool
+resource/   InfoKelasResource                                        -> pintu MCP untuk resource
+prompt/     RingkasNilaiPrompt                                       -> pintu MCP untuk prompt
+```
+
+| Prinsip | Penerapan di kode |
+| --- | --- |
+| **S**ingle Responsibility | Tiap class punya satu alasan untuk berubah: tool, resource, prompt, dan tiap operasi hitung dipisah. |
+| **O**pen/Closed | Operasi baru (mis. pengurangan) cukup berupa class baru yang mengimplementasikan `Operation`. `AddOperation` dan `MultiplyOperation` tidak perlu diedit. |
+| **L**iskov Substitution | Semua `Operation` bisa saling menggantikan karena memenuhi kontrak yang sama: murni, tanpa efek samping, input sama menghasilkan hasil sama. `OperationTest` menguji kontrak ini untuk setiap implementasi. |
+| **I**nterface Segregation | `Operation` hanya punya satu method, `apply`. Urusan MCP (nama tool, deskripsi) tidak masuk ke interface itu. |
+| **D**ependency Inversion | `KalkulatorTools` bergantung pada interface `Operation`, bukan pada `AddOperation`/`MultiplyOperation`. Objeknya disuntik Spring lewat konstruktor, sehingga di test cukup diganti lambda. |
+
+**Batasnya:** OCP di sini berlaku untuk logika hitung. Agar operasi baru muncul sebagai tool MCP,
+masih perlu menambah satu method `@McpTool` di `KalkulatorTools`. Mendaftarkan tool otomatis dari
+semua `Operation` bisa dilakukan, tapi sengaja tidak dipakai agar kode tetap mudah dibaca.
+
 ## Catatan teknis
 
 - Server hanya menerima koneksi dari komputer ini (`server.address=127.0.0.1`), karena itu
   tunnel diarahkan ke `127.0.0.1`.
-- Untuk latihan: tulis method baru ber-`@McpTool` di `KalkulatorTools`, restart server, lalu
+- Untuk latihan menambah operasi baru: (1) buat class `XxxOperation implements Operation` dengan
+  `@Component`, (2) suntikkan ke `KalkulatorTools` dan tambahkan method `@McpTool` yang
+  memanggilnya, (3) tambahkan ke `semuaOperasi()` di `OperationTest`, (4) restart server, lalu
   mulai percakapan baru di Claude Desktop.
+- Menjalankan test: `./mvnw test`.
