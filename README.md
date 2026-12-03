@@ -36,8 +36,8 @@ connector dipanggil dari cloud Anthropic, server Anda diberi alamat publik semen
    cloudflared tunnel --url http://127.0.0.1:8080
    ```
    Salin alamat `https://xxxx.trycloudflare.com` yang muncul. Biarkan jendela ini terbuka.
-4. **Tambahkan custom connector** di Claude Desktop: *Customize → Connectors → + Add → Add custom
-   connector*. Isi nama `pbo-calculator` dan alamat tunnel **diakhiri `/mcp`**
+4. **Tambahkan custom connector** di Claude Desktop: menu *Plugins* di sidebar kiri → *Add* →
+   *Add custom connector*. Isi nama `pbo-calculator` dan alamat tunnel **diakhiri `/mcp`**
    (`https://xxxx.trycloudflare.com/mcp`, tanpa nomor port). Pada autentikasi pilih **No sign in**,
    lalu **Add**.
 5. **Coba.** Mulai percakapan baru, aktifkan connector lewat tombol **+** → *Connectors*, lalu
